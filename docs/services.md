@@ -163,3 +163,25 @@ The existing guarded connectors still require TLS and reject metadata targets.
 The analytics source remains separate from the application's metadata database.
 Use `onepassword-config-edit opendashboards-private-destinations` for later edits,
 then refresh OpNix with `sudo systemctl restart opnix-secrets.service`.
+
+### ChatGPT as an alternate inference backend
+
+Compose selects `LLM_BACKEND=openai-compatible` by default, retaining Ollama and its
+cache. The app also supports `LLM_BACKEND=chatgpt`, with OAuth state in the protected
+writable `/chatgpt` mount. Init creates the host subdirectory and stable host ID;
+no application setting or token is declared as a Nix option.
+
+Follow the fork's [ChatGPT setup guide](https://github.com/junr03/opendashboards/blob/main/docs/chatgpt-inference.md)
+to sign in on the computer running your browser, transfer credentials securely,
+and list models for the selected account. Then change the app's Compose backend
+and `LLM_MODEL` (optionally `LLM_DASHBOARD_MODEL`) to an available account model.
+Keep `OLLAMA_INITIAL_MODELS=qwen3:8b` independent of that choice. ChatGPT startup
+does not wait for Ollama; endpoint readiness remains container-owned for the
+OpenAI-compatible backend. The app never silently changes providers or billing.
+
+OAuth files are owner-only, replaced atomically on refresh, and are not exposed to
+the browser or included in metrics. The rest of the app state remains read-only
+in the app container. Account metadata and reconnection instructions appear in
+Inference settings, with Using ChatGPT plan and Manage usage beside chat.
+No account is connected by this deployment change; keep Ollama selected until
+interactive sign-in, model discovery and credential import are complete.
