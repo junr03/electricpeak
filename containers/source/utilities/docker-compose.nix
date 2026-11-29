@@ -90,11 +90,13 @@
     ];
   };
   virtualisation.oci-containers.containers."opendashboards" = {
-    image = "ghcr.io/junr03/electricpeak-services/opendashboards@sha256:c857081216012743084ee34042dd325ba182836a6ea0848bf0c69fc837ff36ca";
+    image = "ghcr.io/junr03/electricpeak-services/opendashboards@sha256:5386847b113411b2ada503ce41b63febdd83aacc0f07ba594749d8f00393cd42";
     environment = {
       "APP_ORIGIN" = "https://dashboards.example.invalid";
+      "CHATGPT_AUTH_DIR" = "/chatgpt";
+      "LLM_BACKEND" = "chatgpt";
       "LLM_BASE_URL" = "http://opendashboards-ollama:11434/v1";
-      "LLM_MODEL" = "qwen3:8b";
+      "LLM_MODEL" = "gpt-6.1-terra";
       "LLM_PERFORMANCE_METRICS" = "true";
       "LLM_WAIT_FOR_MODELS" = "true";
       "OPENDASHBOARDS_PRIVATE_DESTINATIONS_FILE" = "/run/secrets/private-destinations.json";
@@ -102,11 +104,11 @@
     volumes = [
       "/run/onepassword-secrets/opendashboardsPrivateDestinations:/run/secrets/private-destinations.json:ro"
       "/var/lib/opendashboards/state:/data:ro"
+      "/var/lib/opendashboards/state/chatgpt:/chatgpt:rw"
     ];
     dependsOn = [
       "opendashboards-db"
       "opendashboards-init"
-      "opendashboards-ollama"
     ];
     user = "1000:100";
     log-driver = "journald";
@@ -189,7 +191,10 @@
     ];
   };
   virtualisation.oci-containers.containers."opendashboards-init" = {
-    image = "ghcr.io/junr03/electricpeak-services/opendashboards@sha256:c857081216012743084ee34042dd325ba182836a6ea0848bf0c69fc837ff36ca";
+    image = "ghcr.io/junr03/electricpeak-services/opendashboards@sha256:5386847b113411b2ada503ce41b63febdd83aacc0f07ba594749d8f00393cd42";
+    environment = {
+      "CHATGPT_AUTH_DIR" = "/data/chatgpt";
+    };
     volumes = [
       "/var/lib/opendashboards/state:/data:rw"
     ];
