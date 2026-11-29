@@ -79,7 +79,7 @@ container. Thesys/OpenUI Cloud is no longer used.
 `services.opendashboards.enable` defaults to false. The private Nix configuration
 sets the external `origin`. Model and inference settings live in
 `containers/source/utilities/docker-compose.yml`: `LLM_BACKEND=chatgpt` and
-`LLM_MODEL=gpt-6.2-sol` select hosted inference for chat and dashboard generation.
+`LLM_MODEL=gpt-6.1-terra` select hosted inference for chat and dashboard generation.
 Ollama independently provisions `OLLAMA_INITIAL_MODELS=qwen3:8b`;
 `OLLAMA_CONTEXT_LENGTH=32768` and `OLLAMA_NUM_PARALLEL=1` configure local serving.
 
@@ -169,14 +169,14 @@ then refresh OpNix with `sudo systemctl restart opnix-secrets.service`.
 
 ### ChatGPT inference and the Ollama alternative
 
-Compose selects `LLM_BACKEND=chatgpt` with `LLM_MODEL=gpt-6.2-sol`. Dashboard
+Compose selects `LLM_BACKEND=chatgpt` with `LLM_MODEL=gpt-6.1-terra`. Dashboard
 inference inherits that model unless `LLM_DASHBOARD_MODEL` is set. ChatGPT uses the
 public Responses API; `LLM_BASE_URL` and `LLM_WAIT_FOR_MODELS` apply only to the
 OpenAI-compatible alternative. The app starts independently of Ollama.
 
 Before the first prompt, follow the fork's [ChatGPT setup guide](https://github.com/junr03/opendashboards/blob/main/docs/chatgpt-inference.md)
 to sign in on the computer running your browser and securely import credentials.
-List the selected account's models and confirm `gpt-6.2-sol` is available; otherwise
+List the selected account's models and confirm `gpt-6.1-terra` is available; otherwise
 set `LLM_MODEL` to a listed slug in Compose and redeploy. No account is connected
 by this configuration change. Inference requires sign-in, plan-usage consent and
 an available model; the app never silently changes providers or billing.

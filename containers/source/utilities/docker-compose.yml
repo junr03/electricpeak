@@ -19,7 +19,7 @@ services:
       # Sign in/import credentials before inference; confirm this model in the account catalog.
       LLM_BACKEND: chatgpt
       CHATGPT_AUTH_DIR: /chatgpt
-      LLM_MODEL: gpt-6.2-sol
+      LLM_MODEL: gpt-6.1-terra
       # Ollama alternative: set LLM_BACKEND=openai-compatible and LLM_MODEL=qwen3:8b.
       # These endpoint/readiness settings apply only to that backend.
       LLM_BASE_URL: http://opendashboards-ollama:11434/v1
