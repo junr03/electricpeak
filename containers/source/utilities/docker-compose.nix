@@ -90,13 +90,14 @@
     ];
   };
   virtualisation.oci-containers.containers."opendashboards" = {
-    image = "ghcr.io/junr03/electricpeak-services/opendashboards@sha256:5386847b113411b2ada503ce41b63febdd83aacc0f07ba594749d8f00393cd42";
+    image = "ghcr.io/junr03/electricpeak-services/opendashboards@sha256:19f82b7b48e58b543a44b8154e6d4a43ec5c0d5a424f0f6a2ea787a67b640f3f";
     environment = {
       "APP_ORIGIN" = "https://dashboards.example.invalid";
       "CHATGPT_AUTH_DIR" = "/chatgpt";
-      "LLM_BACKEND" = "chatgpt";
+      "CLAUDE_CONFIG_DIR" = "/claude";
+      "LLM_BACKEND" = "claude-code";
       "LLM_BASE_URL" = "http://opendashboards-ollama:11434/v1";
-      "LLM_MODEL" = "gpt-6.1-terra";
+      "LLM_MODEL" = "sonnet";
       "LLM_PERFORMANCE_METRICS" = "true";
       "LLM_WAIT_FOR_MODELS" = "true";
       "OPENDASHBOARDS_PRIVATE_DESTINATIONS_FILE" = "/run/secrets/private-destinations.json";
@@ -105,6 +106,7 @@
       "/run/onepassword-secrets/opendashboardsPrivateDestinations:/run/secrets/private-destinations.json:ro"
       "/var/lib/opendashboards/state:/data:ro"
       "/var/lib/opendashboards/state/chatgpt:/chatgpt:rw"
+      "/var/lib/opendashboards/state/claude:/claude:rw"
     ];
     dependsOn = [
       "opendashboards-db"
@@ -191,9 +193,10 @@
     ];
   };
   virtualisation.oci-containers.containers."opendashboards-init" = {
-    image = "ghcr.io/junr03/electricpeak-services/opendashboards@sha256:5386847b113411b2ada503ce41b63febdd83aacc0f07ba594749d8f00393cd42";
+    image = "ghcr.io/junr03/electricpeak-services/opendashboards@sha256:19f82b7b48e58b543a44b8154e6d4a43ec5c0d5a424f0f6a2ea787a67b640f3f";
     environment = {
       "CHATGPT_AUTH_DIR" = "/data/chatgpt";
+      "CLAUDE_CONFIG_DIR" = "/data/claude";
     };
     volumes = [
       "/var/lib/opendashboards/state:/data:rw"
