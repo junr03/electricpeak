@@ -59,9 +59,9 @@ jobs:
               repo: context.repo.repo,
               pull_number: association.number,
             });
+            // Stacked PRs are eligible: write only their current head, never the base or main.
             if (
               pull.state !== "open" ||
-              pull.base.ref !== "main" ||
               pull.base.repo?.full_name !== repository ||
               pull.head.repo?.full_name !== repository ||
               pull.head.ref === "main" ||

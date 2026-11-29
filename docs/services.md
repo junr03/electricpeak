@@ -33,11 +33,14 @@ There is no application source bind mount from `/etc/nixos`.
    but does not guarantee they have been committed; main rejects stale generated
    modules before deployment. Deployment occurs only after merging to main.
 
-Compose generation commits are supported only for open, same-repository PRs
-that target `main`. Retarget a stacked PR to `main` after its prerequisite merges,
-then wait for the generated commit and its follow-up checks. If main reports stale
-generated modules, open a repair PR targeting `main` and let this workflow commit
-the generated files; rerunning the failed main job alone cannot repair the tree.
+Compose generation supports open, same-repository PRs, including stacked PRs
+that target another feature branch. The workflow verifies the PR head has not
+advanced since generation, then commits only to that head branch, never its base
+or `main`. Wait for the generated commit and its follow-up checks before merging
+any level of a stack. If main reports stale
+generated modules, open a repair PR and let the workflow commit the generated
+files; rerunning the failed main job alone cannot repair the tree. Production
+deployment remains restricted to `main`.
 
 The integration gate actually pulls images with an empty Docker credential
 configuration, checks their source/revision labels against the locked input,
