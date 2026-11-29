@@ -121,6 +121,24 @@ restart retention, invalid private rules and absent inference configuration. Ima
 release independently from the locked Nix host packages; each carries its source
 repository and commit labels and runs its service-specific smoke check.
 
+### Inference performance
+
+`LLM_PERFORMANCE_METRICS=true` in Compose enables an expandable per-turn
+performance panel below Build chat and numeric JSON metrics in container logs.
+It records actual HTTP attempts (including retries), chat/dashboard phases,
+request duration, streaming first-token/first-output times and provider token
+counts, plus total turn/inference/other server time. No prompts, responses, SQL,
+tool arguments, identities or credentials enter these metrics. There is no new
+Nix option, database table, telemetry service or inference network exposure.
+
+Use the fork's `scripts/inference-performance-report.mjs` to summarize a real
+usage window from `docker logs --since 30m opendashboards`. The fork also includes
+`scripts/benchmark-ollama.mjs` for a fixed-prompt native load/prefill/decode
+baseline. Request-level effective throughput includes prompt processing and
+loading; native decode throughput is a separate measurement. First-token time
+for buffered dashboard generation and missing provider counts remain unknown.
+Model weights, context length, parallelism and the two databases are unchanged.
+
 ### OpenDashboards runtime settings
 
 The published OpenDashboards image reads its private-source authorization file

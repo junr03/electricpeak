@@ -90,11 +90,12 @@
     ];
   };
   virtualisation.oci-containers.containers."opendashboards" = {
-    image = "ghcr.io/junr03/electricpeak-services/opendashboards@sha256:3c02266a2783719c97bf33e7d761c93cf95580905d4858ff1a790e74fa781896";
+    image = "ghcr.io/junr03/electricpeak-services/opendashboards@sha256:c857081216012743084ee34042dd325ba182836a6ea0848bf0c69fc837ff36ca";
     environment = {
       "APP_ORIGIN" = "https://dashboards.example.invalid";
       "LLM_BASE_URL" = "http://opendashboards-ollama:11434/v1";
       "LLM_MODEL" = "qwen3:8b";
+      "LLM_PERFORMANCE_METRICS" = "true";
       "LLM_WAIT_FOR_MODELS" = "true";
       "OPENDASHBOARDS_PRIVATE_DESTINATIONS_FILE" = "/run/secrets/private-destinations.json";
     };
@@ -188,7 +189,7 @@
     ];
   };
   virtualisation.oci-containers.containers."opendashboards-init" = {
-    image = "ghcr.io/junr03/electricpeak-services/opendashboards@sha256:3c02266a2783719c97bf33e7d761c93cf95580905d4858ff1a790e74fa781896";
+    image = "ghcr.io/junr03/electricpeak-services/opendashboards@sha256:c857081216012743084ee34042dd325ba182836a6ea0848bf0c69fc837ff36ca";
     volumes = [
       "/var/lib/opendashboards/state:/data:rw"
     ];
