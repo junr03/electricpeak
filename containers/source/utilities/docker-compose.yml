@@ -2,7 +2,7 @@
 services:
   opendashboards:
     # Owned runtime packaging is maintained in electricpeak-services.
-    image: &opendashboards-image ghcr.io/junr03/electricpeak-services/opendashboards@sha256:19f82b7b48e58b543a44b8154e6d4a43ec5c0d5a424f0f6a2ea787a67b640f3f
+    image: &opendashboards-image ghcr.io/junr03/electricpeak-services/opendashboards@sha256:5c2afd60377a3c9b90dbf3808b34a27d77b57c7104047c42c4ce9a6939b3de9f
     container_name: opendashboards
     user: "1000:100"
     init: true
@@ -21,9 +21,14 @@ services:
       CLAUDE_CONFIG_DIR: /claude
       CHATGPT_AUTH_DIR: /chatgpt
       LLM_MODEL: sonnet
-      # ChatGPT alternative: set LLM_BACKEND=chatgpt and an eligible account/model.
-      # Ollama alternative: set LLM_BACKEND=openai-compatible and LLM_MODEL=qwen3:8b.
-      # These endpoint/readiness settings apply only to that backend.
+      # Choices are captured per Build turn, including dashboard generation.
+      LLM_MODELS: >-
+        [{"id":"claude-opus","label":"Claude Opus","backend":"claude-code","model":"opus"},
+         {"id":"claude-haiku","label":"Claude Haiku","backend":"claude-code","model":"haiku"},
+         {"id":"local-qwen","label":"Local Qwen 8B","backend":"openai-compatible","model":"qwen3:8b"}]
+      # Add a chatgpt catalog entry after signing in with an eligible account.
+      # This endpoint serves all OpenAI-compatible choices; readiness gates only
+      # an OpenAI-compatible default, so optional Ollama cannot block Claude.
       LLM_BASE_URL: http://opendashboards-ollama:11434/v1
       LLM_WAIT_FOR_MODELS: "true"
       LLM_PERFORMANCE_METRICS: "true"

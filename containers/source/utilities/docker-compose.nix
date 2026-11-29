@@ -90,7 +90,7 @@
     ];
   };
   virtualisation.oci-containers.containers."opendashboards" = {
-    image = "ghcr.io/junr03/electricpeak-services/opendashboards@sha256:19f82b7b48e58b543a44b8154e6d4a43ec5c0d5a424f0f6a2ea787a67b640f3f";
+    image = "ghcr.io/junr03/electricpeak-services/opendashboards@sha256:5c2afd60377a3c9b90dbf3808b34a27d77b57c7104047c42c4ce9a6939b3de9f";
     environment = {
       "APP_ORIGIN" = "https://dashboards.example.invalid";
       "CHATGPT_AUTH_DIR" = "/chatgpt";
@@ -98,6 +98,9 @@
       "LLM_BACKEND" = "claude-code";
       "LLM_BASE_URL" = "http://opendashboards-ollama:11434/v1";
       "LLM_MODEL" = "sonnet";
+      "LLM_MODELS" = "[{\"id\":\"claude-opus\",\"label\":\"Claude Opus\",\"backend\":\"claude-code\",\"model\":\"opus\"},
+   {\"id\":\"claude-haiku\",\"label\":\"Claude Haiku\",\"backend\":\"claude-code\",\"model\":\"haiku\"},
+   {\"id\":\"local-qwen\",\"label\":\"Local Qwen 8B\",\"backend\":\"openai-compatible\",\"model\":\"qwen3:8b\"}]";
       "LLM_PERFORMANCE_METRICS" = "true";
       "LLM_WAIT_FOR_MODELS" = "true";
       "OPENDASHBOARDS_PRIVATE_DESTINATIONS_FILE" = "/run/secrets/private-destinations.json";
@@ -193,7 +196,7 @@
     ];
   };
   virtualisation.oci-containers.containers."opendashboards-init" = {
-    image = "ghcr.io/junr03/electricpeak-services/opendashboards@sha256:19f82b7b48e58b543a44b8154e6d4a43ec5c0d5a424f0f6a2ea787a67b640f3f";
+    image = "ghcr.io/junr03/electricpeak-services/opendashboards@sha256:5c2afd60377a3c9b90dbf3808b34a27d77b57c7104047c42c4ce9a6939b3de9f";
     environment = {
       "CHATGPT_AUTH_DIR" = "/data/chatgpt";
       "CLAUDE_CONFIG_DIR" = "/data/claude";
