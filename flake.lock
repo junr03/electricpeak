@@ -84,17 +84,17 @@
     "gallatin": {
       "flake": false,
       "locked": {
-        "lastModified": 1795741606,
-        "narHash": "sha256-ruHP5kc3/HChSllvPHEHUHFaxEKPmkoMLQdk05u7luQ=",
+        "lastModified": 1795979940,
+        "narHash": "sha256-YKEDfbLXe3/QQNabDPWpFVy90PLrz3dExZGI23cMgws=",
         "owner": "junr03",
         "repo": "gallatin",
-        "rev": "ed205d383ef2a0f281c5e97e42882d0dca710edd",
+        "rev": "9dbd3b671cfd10a1749dd48da7abb5c4e9a784d4",
         "type": "github"
       },
       "original": {
         "owner": "junr03",
         "repo": "gallatin",
-        "rev": "ed205d383ef2a0f281c5e97e42882d0dca710edd",
+        "rev": "9dbd3b671cfd10a1749dd48da7abb5c4e9a784d4",
         "type": "github"
       }
     },
