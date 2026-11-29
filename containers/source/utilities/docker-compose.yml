@@ -2,7 +2,7 @@
 services:
   opendashboards:
     # Owned runtime packaging is maintained in electricpeak-services.
-    image: &opendashboards-image ghcr.io/junr03/electricpeak-services/opendashboards@sha256:5386847b113411b2ada503ce41b63febdd83aacc0f07ba594749d8f00393cd42
+    image: &opendashboards-image ghcr.io/junr03/electricpeak-services/opendashboards@sha256:19f82b7b48e58b543a44b8154e6d4a43ec5c0d5a424f0f6a2ea787a67b640f3f
     container_name: opendashboards
     user: "1000:100"
     init: true
@@ -16,10 +16,12 @@ services:
       # The private deployment supplies the external HTTPS origin.
       APP_ORIGIN: https://dashboards.example.invalid
       OPENDASHBOARDS_PRIVATE_DESTINATIONS_FILE: /run/secrets/private-destinations.json
-      # Sign in/import credentials before inference; confirm this model in the account catalog.
-      LLM_BACKEND: chatgpt
+      # Sign in with the native Claude Code helper before submitting prompts.
+      LLM_BACKEND: claude-code
+      CLAUDE_CONFIG_DIR: /claude
       CHATGPT_AUTH_DIR: /chatgpt
-      LLM_MODEL: gpt-6.1-terra
+      LLM_MODEL: sonnet
+      # ChatGPT alternative: set LLM_BACKEND=chatgpt and an eligible account/model.
       # Ollama alternative: set LLM_BACKEND=openai-compatible and LLM_MODEL=qwen3:8b.
       # These endpoint/readiness settings apply only to that backend.
       LLM_BASE_URL: http://opendashboards-ollama:11434/v1
@@ -27,7 +29,8 @@ services:
       LLM_PERFORMANCE_METRICS: "true"
     volumes:
       - /var/lib/opendashboards/state:/data:ro
-      # OAuth refresh rotates tokens; only this protected subdirectory is writable.
+      # Each provider owns its separate protected writable credential directory.
+      - /var/lib/opendashboards/state/claude:/claude
       - /var/lib/opendashboards/state/chatgpt:/chatgpt
       - /run/onepassword-secrets/opendashboardsPrivateDestinations:/run/secrets/private-destinations.json:ro
     depends_on:
@@ -47,6 +50,7 @@ services:
     user: "1000:100"
     command: ["init"]
     environment:
+      CLAUDE_CONFIG_DIR: /data/claude
       CHATGPT_AUTH_DIR: /data/chatgpt
     labels:
       - "compose2nix.systemd.service.Type=oneshot"
