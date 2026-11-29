@@ -71,22 +71,25 @@ and read-only dashboard account. Only the app joins `electricpeak` for Envoy. Ne
 app nor database publishes a host port.
 
 The pinned `electricpeak-services` image packages the merged OpenDashboards fork.
-Model requests go directly to the configured OpenAI-compatible server. Dashboard
-programs/versions and chat history are stored in app PostgreSQL; generated scripts
-execute in QuickJS inside the app container. Thesys/OpenUI Cloud is no longer used.
+Model requests use the selected ChatGPT account by default; an OpenAI-compatible
+endpoint remains an alternative. Dashboard programs/versions and chat history are
+stored in app PostgreSQL; generated scripts execute in QuickJS inside the app
+container. Thesys/OpenUI Cloud is no longer used.
 
 `services.opendashboards.enable` defaults to false. The private Nix configuration
 sets the external `origin`. Model and inference settings live in
-`containers/source/utilities/docker-compose.yml`: `LLM_BASE_URL` selects the endpoint,
-and a YAML anchor shares `qwen3:8b` between `LLM_MODEL` and `OLLAMA_INITIAL_MODELS`.
-`OLLAMA_CONTEXT_LENGTH=32768` and `OLLAMA_NUM_PARALLEL=1` configure serving.
+`containers/source/utilities/docker-compose.yml`: `LLM_BACKEND=chatgpt` and
+`LLM_MODEL=gpt-6.2-sol` select hosted inference for chat and dashboard generation.
+Ollama independently provisions `OLLAMA_INITIAL_MODELS=qwen3:8b`;
+`OLLAMA_CONTEXT_LENGTH=32768` and `OLLAMA_NUM_PARALLEL=1` configure local serving.
 
 The digest-pinned inference image wraps the official Ollama CLI. Its entrypoint
 starts Ollama, waits for its API, and downloads only missing configured models.
 Health becomes ready after provisioning. Failed downloads stop the container.
-The app entrypoint waits for PostgreSQL and its selected models before migrations
-and startup. These behaviors work with Compose and NixOS; no host model-download
-unit or Nix inference options remain.
+The app entrypoint waits for PostgreSQL before migrations and startup. It waits
+for models only when the OpenAI-compatible backend is selected. These behaviors
+work with Compose and NixOS; no host model-download unit or Nix inference options
+remain.
 
 Ollama uses the dedicated `opendashboards-inference` network with no host ports,
 Envoy route or access to either database network. Its `opendashboards-models` volume
@@ -164,24 +167,27 @@ The analytics source remains separate from the application's metadata database.
 Use `onepassword-config-edit opendashboards-private-destinations` for later edits,
 then refresh OpNix with `sudo systemctl restart opnix-secrets.service`.
 
-### ChatGPT as an alternate inference backend
+### ChatGPT inference and the Ollama alternative
 
-Compose selects `LLM_BACKEND=openai-compatible` by default, retaining Ollama and its
-cache. The app also supports `LLM_BACKEND=chatgpt`, with OAuth state in the protected
-writable `/chatgpt` mount. Init creates the host subdirectory and stable host ID;
-no application setting or token is declared as a Nix option.
+Compose selects `LLM_BACKEND=chatgpt` with `LLM_MODEL=gpt-6.2-sol`. Dashboard
+inference inherits that model unless `LLM_DASHBOARD_MODEL` is set. ChatGPT uses the
+public Responses API; `LLM_BASE_URL` and `LLM_WAIT_FOR_MODELS` apply only to the
+OpenAI-compatible alternative. The app starts independently of Ollama.
 
-Follow the fork's [ChatGPT setup guide](https://github.com/junr03/opendashboards/blob/main/docs/chatgpt-inference.md)
-to sign in on the computer running your browser, transfer credentials securely,
-and list models for the selected account. Then change the app's Compose backend
-and `LLM_MODEL` (optionally `LLM_DASHBOARD_MODEL`) to an available account model.
-Keep `OLLAMA_INITIAL_MODELS=qwen3:8b` independent of that choice. ChatGPT startup
-does not wait for Ollama; endpoint readiness remains container-owned for the
-OpenAI-compatible backend. The app never silently changes providers or billing.
+Before the first prompt, follow the fork's [ChatGPT setup guide](https://github.com/junr03/opendashboards/blob/main/docs/chatgpt-inference.md)
+to sign in on the computer running your browser and securely import credentials.
+List the selected account's models and confirm `gpt-6.2-sol` is available; otherwise
+set `LLM_MODEL` to a listed slug in Compose and redeploy. No account is connected
+by this configuration change. Inference requires sign-in, plan-usage consent and
+an available model; the app never silently changes providers or billing.
 
-OAuth files are owner-only, replaced atomically on refresh, and are not exposed to
-the browser or included in metrics. The rest of the app state remains read-only
-in the app container. Account metadata and reconnection instructions appear in
-Inference settings, with Using ChatGPT plan and Manage usage beside chat.
-No account is connected by this deployment change; keep Ollama selected until
-interactive sign-in, model discovery and credential import are complete.
+OAuth state lives in the protected writable `/chatgpt` mount. Init creates the host
+subdirectory and stable host ID. Files are owner-only and replaced atomically on
+refresh; they are not exposed to the browser or included in metrics. Other app
+state remains read-only. Inference settings shows account state and setup steps.
+
+Ollama retains its container, cache and provisioned `qwen3:8b`. To use it, set
+`LLM_BACKEND=openai-compatible` and `LLM_MODEL=qwen3:8b` in Compose and redeploy.
+The existing local `LLM_BASE_URL` and readiness settings then apply. Keep
+`OLLAMA_INITIAL_MODELS` independent of the hosted model. No Nix application
+option or database migration is needed to switch backends.

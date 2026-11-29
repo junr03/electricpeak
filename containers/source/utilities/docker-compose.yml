@@ -16,11 +16,13 @@ services:
       # The private deployment supplies the external HTTPS origin.
       APP_ORIGIN: https://dashboards.example.invalid
       OPENDASHBOARDS_PRIVATE_DESTINATIONS_FILE: /run/secrets/private-destinations.json
-      # Switch to chatgpt and select a model from the signed-in account catalog.
-      LLM_BACKEND: openai-compatible
+      # Sign in/import credentials before inference; confirm this model in the account catalog.
+      LLM_BACKEND: chatgpt
       CHATGPT_AUTH_DIR: /chatgpt
+      LLM_MODEL: gpt-6.2-sol
+      # Ollama alternative: set LLM_BACKEND=openai-compatible and LLM_MODEL=qwen3:8b.
+      # These endpoint/readiness settings apply only to that backend.
       LLM_BASE_URL: http://opendashboards-ollama:11434/v1
-      LLM_MODEL: qwen3:8b
       LLM_WAIT_FOR_MODELS: "true"
       LLM_PERFORMANCE_METRICS: "true"
     volumes:
