@@ -24,7 +24,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     gallatin = {
-      url = "github:junr03/gallatin?rev=9dbd3b671cfd10a1749dd48da7abb5c4e9a784d4";
+      url = "github:junr03/gallatin?rev=631561720c705bfbd02dba67dc25d87eb2511b64";
       flake = false;
     };
     gallatinRunners.url = "github:junr03/gallatin?dir=runners&rev=e6ca46f2fe0c02a396142ffbfd1864f517453b85";
