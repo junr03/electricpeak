@@ -120,6 +120,10 @@
       };
 
       checks.${system} = {
+        postgres-mcp = import ./modules/postgres-mcp/tests.nix {
+          inherit lib pkgs;
+          configuration = self.nixosConfigurations.electricpeak-public;
+        };
         rawbackup-status-collector = servicePackages.rawbackup-status-collector;
         # Build the actual host integration, including configured workflow packages.
         electricpeak-public = (self.nixosConfigurations.electricpeak-public.extendModules {

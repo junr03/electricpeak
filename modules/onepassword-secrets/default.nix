@@ -1,6 +1,8 @@
 { config, lib, pkgs, ... }:
 
 let
+  mcpInstances = lib.filterAttrs (_: instance: instance.enable) config.services.postgresMcp.instances;
+  inherit (import ../postgres-mcp/lib.nix { inherit lib; }) secretName roleService;
   secretDirectory = "/run/onepassword-secrets";
   tokenCredential = "/var/lib/opnix/service-account-token.cred";
   secretPaths = config.services.onepassword-secrets.secretPaths;
@@ -14,6 +16,7 @@ let
   consumerServices = acmeConsumerServices
     ++ lib.optional config.services.substackDigest.enable "docker-substack-digest"
     ++ lib.optional config.services.opendashboards.enable "docker-opendashboards"
+    ++ lib.mapAttrsToList (name: _: roleService name) mcpInstances
     ++ [
     "docker-contact-sync"
     "docker-envoy"
@@ -233,7 +236,14 @@ in
         mode = "0400";
         services = [ "docker-opendashboards" ];
       };
-    } // {
+    } // lib.mapAttrs' (name: instance: lib.nameValuePair (secretName name) {
+      reference = instance.credentialReference;
+      kind = "file";
+      owner = instance.user;
+      group = config.users.users.${instance.user}.group;
+      mode = "0400";
+      services = [ (roleService name) ];
+    }) mcpInstances // {
       cloudflareDnsEnvironment = {
         reference = "op://electricpeak/nixos/cloudflare-dns-environment.env";
         kind = "file";
