@@ -90,7 +90,7 @@
     ];
   };
   virtualisation.oci-containers.containers."opendashboards" = {
-    image = "ghcr.io/junr03/electricpeak-services/opendashboards@sha256:a773b6c77cbd8eb0bbb3e29a9026ef9d65b57f5258cdb42416bda65fbbafc9de";
+    image = "ghcr.io/junr03/electricpeak-services/opendashboards@sha256:63827b230df3c99f31f1b90a0f4a1d8e6334bca49ca9d6dda80d9fd597bba784";
     environment = {
       "APP_ORIGIN" = "https://dashboards.example.invalid";
       "CHATGPT_AUTH_DIR" = "/chatgpt";
@@ -196,7 +196,7 @@
     ];
   };
   virtualisation.oci-containers.containers."opendashboards-init" = {
-    image = "ghcr.io/junr03/electricpeak-services/opendashboards@sha256:a773b6c77cbd8eb0bbb3e29a9026ef9d65b57f5258cdb42416bda65fbbafc9de";
+    image = "ghcr.io/junr03/electricpeak-services/opendashboards@sha256:63827b230df3c99f31f1b90a0f4a1d8e6334bca49ca9d6dda80d9fd597bba784";
     environment = {
       "CHATGPT_AUTH_DIR" = "/data/chatgpt";
       "CLAUDE_CONFIG_DIR" = "/data/claude";
