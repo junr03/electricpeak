@@ -4,7 +4,7 @@
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-unstable";
     electricpeak-services = {
-      url = "github:junr03/electricpeak-services/ae3d30cc758b33e4ae3f46119fb8962af48923f9";
+      url = "github:junr03/electricpeak-services/e9713e73195ce57254596d80d9b00cb2ddcb726e";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.gallatin.follows = "gallatin";
     };
