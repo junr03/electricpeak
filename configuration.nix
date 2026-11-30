@@ -34,7 +34,7 @@ in
   imports = [
     ./modules/onepassword-secrets/default.nix
     ./modules/packages.nix
-    ./modules/codex-transactions/default.nix
+    ./modules/postgres-mcp/default.nix
     ./modules/kindle-gmail/default.nix
     ./modules/substack-digest/default.nix
     ./modules/opendashboards/default.nix

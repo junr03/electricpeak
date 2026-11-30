@@ -71,25 +71,34 @@ certificate in `junr03/electricpeak-sensitive` that forward to `status:8080` on
 the `electricpeak` Docker network. The hostname must not appear in this
 repository.
 
-## Local Codex transactions access
+## Local database MCP access
 
-Local Codex access to the transactions data is configured through the public
-`modules/codex-transactions` NixOS module and the private transaction-import
-deployment. Home Manager merges the `transactions` MCP entry into the existing
-Codex settings; the entry defaults to disabled. The private repository owns the
-database URI, internal Docker network, enablement, and reader-role provisioning.
-OpNix supplies the separate reader's `PGPASSWORD` at runtime from
-`op://electricpeak/nixos/transactions-mcp-environment.env`.
-Never configure this integration by editing `~/.codex/config.toml` directly or
-by provisioning a database login outside the reviewed deployment.
+`modules/postgres-mcp` provides `services.postgresMcp.instances.<name>` for
+read-only MCP access to existing local PostgreSQL containers. No connections,
+databases, tables, accounts, or credential references are configured publicly.
+Each private instance declares its local user, container/network, database,
+administrator, dedicated reader role, explicit schema/table allowlist, and
+1Password environment-file reference. Instances default to disabled.
 
-The MCP container runs on demand as an unprivileged user with a read-only root
-filesystem and no published ports. Its image is digest-pinned and has been
-pulled and tested against PostgreSQL. The restricted MCP server and PostgreSQL
-grants both reject writes. Rebuilding with the integration disabled marks its
-Codex entry disabled without replacing unrelated Codex preferences. Provision
-the credential before enabling it; the private repository documents activation
-and rotation.
+The module generates one Codex MCP entry and reader-reconciliation unit per
+instance. Home Manager's mutable settings merge preserves unrelated preferences;
+OpNix supplies `PGPASSWORD` at runtime, owned by the configured local user and
+that user's actual primary group. Credentials never enter the Nix store.
+Provision each credential before enabling its instance.
+
+The shared, digest-pinned Postgres MCP image runs on demand without root
+privileges, writable root filesystems, or published ports. PostgreSQL grants
+enforce the table allowlist independently of restricted MCP mode. Reconciliation
+removes old direct table/schema grants before granting the current allowlist,
+including when a schema is removed. Readers must be dedicated roles without
+owned objects or inherited roles. New tables receive no automatic grants.
+
+Disable an instance and rebuild to mark its MCP entry disabled before removing
+its declaration: the Home Manager merge retains undeclared local preferences.
+Reader roles are retained on disable for rollback; revoke their login explicitly
+when retiring credentials. Never configure a live MCP connection or reader
+outside the reviewed NixOS deployment. The private repository owns enablement
+and the production connection definitions.
 
 ## OpenDashboards
 
