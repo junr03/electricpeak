@@ -79,13 +79,11 @@
             {
               home-manager.useGlobalPkgs = true;
               home-manager.useUserPackages = true;
-              home-manager.extraSpecialArgs.gallatin = inputs.gallatin;
               home-manager.users = {
                 junr03 = {
                   imports = [
                     ./users/junr03/default.nix
                     inputs.rex.homeManagerModules.default
-                    "${inputs.gallatin}/herdr/home-manager.nix"
                     "${inputs.gallatin}/skills"
                     "${inputs.gallatin}/neovim/home-manager.nix"
                   ];
