@@ -94,8 +94,12 @@ jobs:
         if: github.event_name == 'pull_request'
         run: cp -R generated-compose-artifact/containers/source/. containers/source/
       - name: Check committed Compose modules are current
-        if: github.event_name != 'pull_request'
-        run: git diff --exit-code -- containers/source/
+        run: |
+          checkout_root=.
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+            checkout_root=pr-head
+          fi
+          git -C "$checkout_root" diff --exit-code -- containers/source/
       - name: Build patched OpNix and run its regression tests
         run: nix build .#opnix
       - name: Evaluate public configuration

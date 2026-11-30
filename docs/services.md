@@ -29,9 +29,10 @@ There is no application source bind mount from `/etc/nixos`.
    and the applicable NixOS build.
 5. Open a PR. The existing Compose generation job commits generated Nix modules;
    do not hand-edit them. Wait for that generated commit and its follow-up checks
-   to pass before merging. An earlier green PR run validates regenerated files
-   but does not guarantee they have been committed; main rejects stale generated
-   modules before deployment. Deployment occurs only after merging to main.
+   to pass before merging. PR checks fail while generated output differs from
+   committed files. The repair job accepts that failed run's generated artifact,
+   commits it to the unchanged PR head and re-runs checks. Main also rejects stale
+   generated modules before deployment. Deployment occurs only after merging to main.
 
 Compose generation supports open, same-repository PRs, including stacked PRs
 that target another feature branch. The workflow verifies the PR head has not
