@@ -2,6 +2,7 @@
 
 import copy
 import json
+import os
 from pathlib import Path
 import subprocess
 import tempfile
@@ -97,6 +98,32 @@ class ComposeGenerationTests(unittest.TestCase):
                 ["node", "-e", HARNESS], input=json.dumps(fixture), text=True,
                 capture_output=True, cwd=tmp, check=True,
             )
+        return json.loads(result.stdout)
+
+    def test_repair_workflow_accepts_failed_checks_but_rejects_cancelled_and_fork_runs(self):
+        lines = WORKFLOW.read_text().splitlines()
+        start = lines.index("    if: >-") + 1
+        condition = []
+        for line in lines[start:]:
+            if len(line) - len(line.lstrip()) <= 4:
+                break
+            condition.append(line.strip())
+        expression = " ".join(condition)
+        for conclusion in ("success", "failure", "cancelled", "timed_out", "skipped"):
+            for event, repository in (("pull_request", REPOSITORY), ("push", REPOSITORY), ("pull_request", "someone/fork")):
+                with self.subTest(conclusion=conclusion, event=event, repository=repository):
+                    allowed = self.evaluate(expression, {
+                        "event": {"workflow_run": {"conclusion": conclusion, "event": event,
+                                  "head_repository": {"full_name": repository}}},
+                        "repository": REPOSITORY,
+                    })
+                    self.assertEqual(allowed, conclusion in ("success", "failure") and event == "pull_request" and repository == REPOSITORY)
+
+    @staticmethod
+    def evaluate(expression, github):
+        script = "const f=JSON.parse(require('node:fs').readFileSync(0,'utf8')); process.stdout.write(JSON.stringify(new Function('github', 'return ('+f.expression+')')(f.github)));"
+        result = subprocess.run(["node", "-e", script], input=json.dumps({"expression": expression, "github": github}),
+                                text=True, capture_output=True, check=True)
         return json.loads(result.stdout)
 
     def test_commits_generated_artifact_for_main_and_stacked_prs(self):
