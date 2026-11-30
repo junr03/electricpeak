@@ -108,16 +108,20 @@ The transactions/analytics PostgreSQL container remains separate, with its own v
 and read-only dashboard account. Only the app joins `electricpeak` for Envoy. Neither
 app nor database publishes a host port.
 
-The pinned `electricpeak-services` image packages the merged OpenDashboards fork.
-Model requests use the selected ChatGPT account by default; an OpenAI-compatible
-endpoint remains an alternative. Dashboard programs/versions and chat history are
-stored in app PostgreSQL; generated scripts execute in QuickJS inside the app
-container. Thesys/OpenUI Cloud is no longer used.
+The pinned `electricpeak-services` image packages the merged OpenDashboards fork,
+including workspace routes, sharing, dashboard Sources and automatic version/access
+refresh. `/apps` selects the operator's workspace; connections live at
+`/w/<workspace-id>/connections`. Model requests use the selected backend in Compose.
+Dashboard programs/versions and chat history stay in application PostgreSQL;
+generated scripts execute in QuickJS inside the app container. Editors can inspect
+executed queries, parameters, original results and transformations through Sources.
+Thesys/OpenUI Cloud is no longer used.
 
 `services.opendashboards.enable` defaults to false. The private Nix configuration
 sets the external `origin`. Model and inference settings live in
-`containers/source/utilities/docker-compose.yml`: `LLM_BACKEND=chatgpt` and
-`LLM_MODEL=gpt-6.1-terra` select hosted inference for chat and dashboard generation.
+`containers/source/utilities/docker-compose.yml`: `LLM_BACKEND=claude-code` and
+`LLM_MODEL=sonnet` select Claude for chat and dashboard generation. The configured
+model picker also offers Opus, Haiku and local Qwen.
 Ollama independently provisions `OLLAMA_INITIAL_MODELS=qwen3:8b`;
 `OLLAMA_CONTEXT_LENGTH=32768` and `OLLAMA_NUM_PARALLEL=1` configure local serving.
 
@@ -151,7 +155,13 @@ mode 0600. Sign in at `/login` using the existing admin password (no username fi
 12 hours. Existing data ownership and legacy encrypted credentials are preserved.
 
 Back up `opendashboards-postgres` and the state directory, with a separate encryption-key
-backup. Changing the database-password file does not rotate an existing database role.
+backup. The workspace upgrade appends `0006_orgs` and `0007_billing` after the
+original six migrations. Existing data is adopted into the owner's workspace;
+OAuth tokens move into per-member sign-in rows. Rollback across this migration
+requires restoring the backup or explicitly moving the tokens back. Billing stays
+disabled without Stripe configuration. Password login still represents a single
+operator; extra identities require the fork's Supabase integration.
+Changing the database-password file does not rotate an existing database role.
 An older image cannot read newly encrypted credentials, dashboard programs or chat
 history. Legacy Cloud dashboards/history require explicit archive/import using the
 fork's migration guide; this rollout does not automatically migrate hosted content.

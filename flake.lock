@@ -31,17 +31,17 @@
         ]
       },
       "locked": {
-        "lastModified": 1795987932,
-        "narHash": "sha256-cd5a1gtBo7XQYg8cN4bTA+HQAlJzH4zAUC2a/+GIR9M=",
+        "lastModified": 1796045785,
+        "narHash": "sha256-AhlkMSDTDvY2ssGAIGO7DOmraKYEQ+Q3di/WIlbKxtA=",
         "owner": "junr03",
         "repo": "electricpeak-services",
-        "rev": "ae3d30cc758b33e4ae3f46119fb8962af48923f9",
+        "rev": "e9713e73195ce57254596d80d9b00cb2ddcb726e",
         "type": "github"
       },
       "original": {
         "owner": "junr03",
         "repo": "electricpeak-services",
-        "rev": "ae3d30cc758b33e4ae3f46119fb8962af48923f9",
+        "rev": "e9713e73195ce57254596d80d9b00cb2ddcb726e",
         "type": "github"
       }
     },
