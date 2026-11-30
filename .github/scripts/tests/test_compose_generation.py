@@ -2,6 +2,7 @@
 
 import copy
 import json
+import os
 from pathlib import Path
 import subprocess
 import tempfile
@@ -98,6 +99,82 @@ class ComposeGenerationTests(unittest.TestCase):
                 capture_output=True, cwd=tmp, check=True,
             )
         return json.loads(result.stdout)
+
+    def test_repair_workflow_accepts_failed_checks_but_rejects_cancelled_and_fork_runs(self):
+        lines = WORKFLOW.read_text().splitlines()
+        start = lines.index("    if: >-") + 1
+        condition = []
+        for line in lines[start:]:
+            if len(line) - len(line.lstrip()) <= 4:
+                break
+            condition.append(line.strip())
+        expression = " ".join(condition)
+        for conclusion in ("success", "failure", "cancelled", "timed_out", "skipped"):
+            for event, repository in (("pull_request", REPOSITORY), ("push", REPOSITORY), ("pull_request", "someone/fork")):
+                with self.subTest(conclusion=conclusion, event=event, repository=repository):
+                    allowed = self.evaluate(expression, {
+                        "event": {"workflow_run": {"conclusion": conclusion, "event": event,
+                                  "head_repository": {"full_name": repository}}},
+                        "repository": REPOSITORY,
+                    })
+                    self.assertEqual(allowed, conclusion in ("success", "failure") and event == "pull_request" and repository == REPOSITORY)
+
+    @staticmethod
+    def evaluate(expression, github):
+        script = "const f=JSON.parse(require('node:fs').readFileSync(0,'utf8')); process.stdout.write(JSON.stringify(new Function('github', 'return ('+f.expression+')')(f.github)));"
+        result = subprocess.run(["node", "-e", script], input=json.dumps({"expression": expression, "github": github}),
+                                text=True, capture_output=True, check=True)
+        return json.loads(result.stdout)
+
+    def run_freshness_check(self, event, stale):
+        workflow = WORKFLOW.with_name("ci.yml").read_text().splitlines()
+        start = next(i for i, line in enumerate(workflow) if line.strip() == "- name: Check committed Compose modules are current")
+        block = []
+        for line in workflow[start + 1:]:
+            if line.strip() and len(line) - len(line.lstrip()) <= 6:
+                break
+            block.append(line)
+        condition = next((line.strip()[4:] for line in block if line.strip().startswith("if: ")), None)
+        if condition and not self.evaluate(condition, {"event_name": event}):
+            return None
+        run_index = next(i for i, line in enumerate(block) if line.strip().startswith("run: "))
+        run = block[run_index].strip()[5:]
+        if run == "|":
+            run = textwrap.dedent("\n".join(block[run_index + 1:]))
+
+        def initialize(root, changed):
+            root.mkdir(exist_ok=True)
+            subprocess.run(["git", "init", "--quiet", str(root)], check=True)
+            target = root / "containers/source/utilities/docker-compose.nix"
+            target.parent.mkdir(parents=True)
+            target.write_text("old image\n" if changed else "current image\n")
+            subprocess.run(["git", "-C", str(root), "add", "."], check=True)
+            subprocess.run(["git", "-C", str(root), "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                            "-c", "commit.gpgsign=false", "commit", "--quiet", "-m", "fixture"], check=True)
+            target.write_text("current image\n")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            # On PRs the validation checkout already contains generated output.
+            # Only pr-head retains the diff against the committed PR files.
+            initialize(root, stale if event != "pull_request" else False)
+            if event == "pull_request":
+                initialize(root / "pr-head", stale)
+            result = subprocess.run(["bash", "-e", "-c", run], cwd=root, text=True, capture_output=True,
+                                    env={**os.environ, "GITHUB_EVENT_NAME": event})
+            return result.returncode
+
+    def test_pr_freshness_check_rejects_uncommitted_generation(self):
+        result = self.run_freshness_check("pull_request", stale=True)
+        self.assertIsNotNone(result, "PRs skipped the committed Compose check, allowing premature merges")
+        self.assertNotEqual(result, 0)
+
+    def test_pr_freshness_check_accepts_committed_generation(self):
+        self.assertEqual(self.run_freshness_check("pull_request", stale=False), 0)
+
+    def test_main_freshness_check_still_rejects_drift(self):
+        self.assertNotEqual(self.run_freshness_check("push", stale=True), 0)
+        self.assertEqual(self.run_freshness_check("push", stale=False), 0)
 
     def test_commits_generated_artifact_for_main_and_stacked_prs(self):
         for base in ("main", "feature/first", "feature/second-level"):
