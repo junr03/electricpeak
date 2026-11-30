@@ -14,6 +14,7 @@ let
   consumerServices = acmeConsumerServices
     ++ lib.optional config.services.substackDigest.enable "docker-substack-digest"
     ++ lib.optional config.services.opendashboards.enable "docker-opendashboards"
+    ++ lib.optional config.programs.codexTransactions.enable "transactions-mcp-role"
     ++ [
     "docker-contact-sync"
     "docker-envoy"
@@ -232,6 +233,15 @@ in
         group = "users";
         mode = "0400";
         services = [ "docker-opendashboards" ];
+      };
+    } // lib.optionalAttrs config.programs.codexTransactions.enable {
+      transactionsMcpEnvironment = {
+        reference = "op://electricpeak/nixos/transactions-mcp-environment.env";
+        kind = "file";
+        owner = "junr03";
+        group = "users";
+        mode = "0400";
+        services = [ "transactions-mcp-role" ];
       };
     } // {
       cloudflareDnsEnvironment = {

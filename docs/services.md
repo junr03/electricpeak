@@ -71,6 +71,26 @@ certificate in `junr03/electricpeak-sensitive` that forward to `status:8080` on
 the `electricpeak` Docker network. The hostname must not appear in this
 repository.
 
+## Local Codex transactions access
+
+Local Codex access to the transactions data is configured through the public
+`modules/codex-transactions` NixOS module and the private transaction-import
+deployment. Home Manager merges the `transactions` MCP entry into the existing
+Codex settings; the entry defaults to disabled. The private repository owns the
+database URI, internal Docker network, enablement, and reader-role provisioning.
+OpNix supplies the separate reader's `PGPASSWORD` at runtime from
+`op://electricpeak/nixos/transactions-mcp-environment.env`.
+Never configure this integration by editing `~/.codex/config.toml` directly or
+by provisioning a database login outside the reviewed deployment.
+
+The MCP container runs on demand as an unprivileged user with a read-only root
+filesystem and no published ports. Its image is digest-pinned and has been
+pulled and tested against PostgreSQL. The restricted MCP server and PostgreSQL
+grants both reject writes. Rebuilding with the integration disabled marks its
+Codex entry disabled without replacing unrelated Codex preferences. Provision
+the credential before enabling it; the private repository documents activation
+and rotation.
+
 ## OpenDashboards
 
 The utilities Compose source runs the owned OpenDashboards runtime, a network-isolated
