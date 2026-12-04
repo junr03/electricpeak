@@ -95,6 +95,9 @@ in
       # Older system generations remain available in the Nix store.
       boot.loader.systemd-boot.configurationLimit = 5;
 
+      programs.zsh.enable = true;
+      users.defaultUserShell = pkgs.zsh;
+
       # Home Manager is wired for this account by the flake even when the
       # private system module is intentionally absent during public checks.
       users.users.junr03.home = "/home/junr03";
