@@ -24,7 +24,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     gallatin = {
-      url = "github:junr03/gallatin?rev=631561720c705bfbd02dba67dc25d87eb2511b64";
+      url = "github:junr03/gallatin?rev=2c9c614b681ee4c891e7a0013f3a5d8326cbed89";
       flake = false;
     };
     gallatinRunners.url = "github:junr03/gallatin?dir=runners&rev=e6ca46f2fe0c02a396142ffbfd1864f517453b85";
@@ -86,6 +86,7 @@
                     inputs.rex.homeManagerModules.default
                     "${inputs.gallatin}/skills"
                     "${inputs.gallatin}/neovim/home-manager.nix"
+                    "${inputs.gallatin}/zsh/home-manager.nix"
                   ];
                 };
                 github-actions = ./users/github-actions/default.nix;
