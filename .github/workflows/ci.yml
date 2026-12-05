@@ -5,12 +5,6 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-    inputs:
-      activate:
-        description: Activate the built configuration (leave off for a build-only cutover check)
-        required: false
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -114,76 +108,3 @@ jobs:
       - name: Build host service integration
         run: nix build .#checks.x86_64-linux.electricpeak-public --print-build-logs
 
-  deploy-production:
-    name: Deploy production
-    if: >-
-      github.repository == 'junr03/electricpeak' &&
-      github.ref == 'refs/heads/main' &&
-      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
-    needs:
-      - public-boundary
-      - validate-home-assistant
-      - public-checks
-    runs-on: ubuntu-latest
-    environment: production
-    timeout-minutes: 45
-    concurrency:
-      group: electricpeak-production
-      cancel-in-progress: false
-    steps:
-      - name: Check out public configuration
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          persist-credentials: false
-          submodules: false
-
-      - name: Read and mask pinned private revision
-        id: private
-        run: |
-          revision=$(<.github/private-config.rev)
-          if [[ ! $revision =~ ^[0-9a-f]{40}$ ]]; then
-            echo "::error::Pinned private revision must be a full commit SHA."
-            exit 1
-          fi
-          echo "::add-mask::$revision"
-          echo "revision=$revision" >> "$GITHUB_OUTPUT"
-
-      - name: Check out private configuration without publishing metadata
-        env:
-          PRIVATE_REVISION: ${{ steps.private.outputs.revision }}
-          GH_TOKEN: ${{ secrets.PAT_ELECTRICPEAK }}
-        run: bash .github/scripts/checkout-private-source.sh
-
-      - name: Connect to the private network
-        uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
-        with:
-          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
-          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
-          tags: tag:github-actions
-
-      - name: Configure SSH
-        env:
-          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
-          SERVER_SSH_KNOWN_HOSTS: ${{ secrets.SERVER_SSH_KNOWN_HOSTS }}
-        run: |
-          install -m 700 -d "$HOME/.ssh"
-          printf '%s\n' "$SSH_PRIVATE_KEY" > "$HOME/.ssh/electricpeak"
-          chmod 600 "$HOME/.ssh/electricpeak"
-          printf '%s\n' "$SERVER_SSH_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
-          chmod 600 "$HOME/.ssh/known_hosts"
-
-      - name: Check server connectivity and SSH authentication
-        env:
-          SERVER_USER: ${{ secrets.SERVER_USER }}
-          TS_SERVER_HOST: ${{ secrets.TS_SERVER_HOST }}
-        run: bash .github/scripts/check-deployment-connection.sh
-
-      - name: Build and deploy the exact assembled configuration
-        env:
-          ACTIVATE: ${{ github.event_name == 'push' || inputs.activate }}
-          DEPLOYMENT_UNIT: electricpeak-deploy-${{ github.run_id }}-${{ github.run_attempt }}
-          PRIVATE_REVISION: ${{ steps.private.outputs.revision }}
-          PUBLIC_REVISION: ${{ github.sha }}
-          SERVER_USER: ${{ secrets.SERVER_USER }}
-          TS_SERVER_HOST: ${{ secrets.TS_SERVER_HOST }}
-        run: bash .github/scripts/deploy-public-source.sh . private-config
